@@ -1,0 +1,42 @@
+name: test
+
+# Runs `prepublishOnly` (format, typecheck, build) plus the tests on every
+# push and pull request, so nothing reaches a release untested.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup pnpm
+        # NO `version` input: the action reads `packageManager` from package.json.
+        uses: pnpm/action-setup@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Format check, typecheck and build
+        run: pnpm prepublishOnly
+
+      - name: Test
+        run: pnpm test
