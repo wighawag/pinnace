@@ -39,6 +39,9 @@ const TOUCHED_ENV_KEYS = [
 	'STARTUP_ONLY_LOCAL',
 	'STARTUP_ONLY_ENV',
 	'STARTUP_EXPORTED',
+	'STARTUP_PORT_URL',
+	'PORT_STARTUP',
+	'LDENV_EXTRA_FILES',
 ] as const;
 
 let savedEnv: Record<string, string | undefined>;
@@ -130,6 +133,22 @@ describe('CLI startup shim — loads cwd .env/.env.local into process.env before
 		expect(process.env['STARTUP_ONLY_ENV']).toBe('only-env');
 		// .env.local overrides the same var in .env.
 		expect(process.env['STARTUP_EXPORTED']).toBe('from-local-file');
+	});
+
+	it('expands a port from a file the .env names in LDENV_EXTRA_FILES', async () => {
+		// A dev stack's layout: the .env names its ports file and builds a URL
+		// from a port declared there (ldenv 0.3 ignored the declaration and
+		// expanded the reference empty).
+		writeFileSync(join(fixtureDir, 'ports.env'), 'PORT_STARTUP=8557\n', 'utf8');
+		writeFileSync(
+			join(fixtureDir, '.env'),
+			'LDENV_EXTRA_FILES=ports.env\nSTARTUP_PORT_URL=http://127.0.0.1:${PORT_STARTUP}\n',
+			'utf8',
+		);
+		process.chdir(fixtureDir);
+
+		await main(['version']);
+		expect(process.env['STARTUP_PORT_URL']).toBe('http://127.0.0.1:8557');
 	});
 
 	it('is a no-op when the cwd has no .env / .env.local (does not throw, touches nothing)', async () => {
