@@ -19,7 +19,8 @@
  * ALREADY set in `process.env`. So dotenv slots in
  * BELOW an explicitly-exported env var and ABOVE `pinnace.json`, keeping the
  * documented "env > file" rule intact. The effective chain becomes:
- * **CLI arg > exported `process.env` > `.env.local` > `.env` > `pinnace.json`**.
+ * **CLI arg > exported `process.env` > `.env.local` > the `LDENV_EXTRA_FILES`
+ * files > `.env` > `pinnace.json`**.
  * The master + host tokens stay env-only: `.env.local` is merely a FILE SOURCE
  * for those env vars, never a `pinnace.json` field.
  *
