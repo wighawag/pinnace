@@ -15,8 +15,8 @@
  * PRECEDENCE (preserved, not changed). `loadEnv()` (ldenv 0.10) reads `.env`,
  * the files its `LDENV_EXTRA_FILES` names (a dev stack's ports file, whose
  * values `.env`'s `${VAR}` references see), then `.env.local` (local overriding
- * default) and MUTATES `process.env`, but it
- * does NOT override a value ALREADY set in `process.env`. So dotenv slots in
+ * default) and MUTATES `process.env`, but it does NOT override a value
+ * ALREADY set in `process.env`. So dotenv slots in
  * BELOW an explicitly-exported env var and ABOVE `pinnace.json`, keeping the
  * documented "env > file" rule intact. The effective chain becomes:
  * **CLI arg > exported `process.env` > `.env.local` > `.env` > `pinnace.json`**.
@@ -35,7 +35,8 @@ import {run} from './run.js';
 export interface StartupOptions {
 	/**
 	 * Load `.env` / `.env.local` from the cwd into `process.env`. Defaults to
-	 * `ldenv`'s `loadEnv` (reads `.env` then `.env.local`, local overriding,
+	 * `ldenv`'s `loadEnv` (reads `.env`, the files its `LDENV_EXTRA_FILES`
+	 * names, then `.env.local`, local overriding,
 	 * never overriding an already-exported value). Injected only for tests.
 	 */
 	loadDotEnv?: () => void;
