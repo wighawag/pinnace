@@ -12,8 +12,10 @@
  * `run()`. Config resolution + {@link resolveMasterSecret} read `process.env`,
  * so `loadEnv()` must have mutated it BEFORE `run()` runs.
  *
- * PRECEDENCE (preserved, not changed). `loadEnv()` reads `.env` then
- * `.env.local` (local overriding default) and MUTATES `process.env`, but it
+ * PRECEDENCE (preserved, not changed). `loadEnv()` (ldenv 0.10) reads `.env`,
+ * the files its `LDENV_EXTRA_FILES` names (a dev stack's ports file, whose
+ * values `.env`'s `${VAR}` references see), then `.env.local` (local overriding
+ * default) and MUTATES `process.env`, but it
  * does NOT override a value ALREADY set in `process.env`. So dotenv slots in
  * BELOW an explicitly-exported env var and ABOVE `pinnace.json`, keeping the
  * documented "env > file" rule intact. The effective chain becomes:

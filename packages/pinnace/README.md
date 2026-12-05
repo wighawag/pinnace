@@ -52,7 +52,7 @@ Requires Node >= 22. (The nodes themselves install `pinnace` globally for their 
 
 Every setting resolves **CLI arg > exported env > `.env.local` > `.env` > `pinnace.json`**.
 
-On startup the `pinnace` bin auto-loads `.env` then `.env.local` from the current directory into the environment (via `ldenv`), so a plain `npx pinnace …` (or a `package.json` script) picks up your secrets with no wrapper: just drop them in `.env.local` and run the command. Loading is silent and cwd-only (never a home/global location), and it only AUGMENTS the environment: a value you exported explicitly still wins over the file (`.env.local` overrides `.env`, both sit below an exported var and above `pinnace.json`).
+On startup the `pinnace` bin auto-loads `.env` then `.env.local` from the current directory into the environment (via `ldenv` 0.10, so `.env` may also name more files in `LDENV_EXTRA_FILES`, whose values its `${VAR}` references see), so a plain `npx pinnace …` (or a `package.json` script) picks up your secrets with no wrapper: just drop them in `.env.local` and run the command. Loading is silent and cwd-only (never a home/global location), and it only AUGMENTS the environment: a value you exported explicitly still wins over the file (`.env.local` overrides `.env`, both sit below an exported var and above `pinnace.json`).
 
 `pinnace.json` holds only NON-secret, INFRASTRUCTURE structure (commit-safe): your nodes. It carries NO site state — a site's identity and its per-site metadata (`mode`, `ensName`) live in that site's MFS wrapper on the node, so there is nothing here to keep in sync by hand:
 
